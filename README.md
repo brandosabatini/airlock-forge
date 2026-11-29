@@ -1,5 +1,7 @@
 # 🛡️ Airlock: Prompt-Injection Firewall for Rovo and Jira
 
+![Airlock: prompt-injection firewall for Rovo and Jira](docs/images/cover.png)
+
 > Hidden instructions in tickets can hijack Rovo, Claude and other AI agents. Airlock scans Jira and JSM content on arrival, quarantines poisoned issues and gives every agent a safety check via MCP.
 
 Built for **Atlassian Codegeist 2026**. It's a Forge app with a **Rovo agent** (`rovo:agent` and actions) and an **MCP server** (`rovo:mcp`).
@@ -104,7 +106,11 @@ Logs: `forge logs -e development`. Live reload while editing: `forge tunnel`.
 forge variables set -e development AIRLOCK_AUTO_COMMENT false   # disable the notice comment
 ```
 
-### 5. Production deploy and installation link (for the Devpost submission)
+### 5. App ID and installation link (for the Devpost submission)
+
+**App ID:** `forge register` writes it into `manifest.yml` (`app.id: ari:cloud:ecosystem::app/<UUID>`). The App ID is the `<UUID>` part. It's also shown at [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/) → Airlock → Overview.
+
+**Installation link:**
 
 ```bash
 forge deploy -e production
