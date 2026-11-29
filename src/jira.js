@@ -101,6 +101,13 @@ export async function addComment(issueKey, adfBody, { asApp = false } = {}) {
   );
 }
 
+export async function deleteComment(issueKey, commentId, { asApp = true } = {}) {
+  await json(
+    await client(asApp).requestJira(route`/rest/api/3/issue/${issueKey}/comment/${commentId}`, { method: 'DELETE' }),
+    'delete comment'
+  );
+}
+
 export async function searchIssues(jql, { asApp = false, maxResults = 50, fields = ['summary', 'labels', 'status', 'updated'] } = {}) {
   const res = await json(
     await client(asApp).requestJira(route`/rest/api/3/search/jql`, {

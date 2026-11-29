@@ -33,10 +33,18 @@ function fakeRequest(asWho) {
       if (method === 'PUT') { db.props[k] = JSON.parse(opts.body); return ok(null, 204); }
       return db.props[k] ? ok({ key: m[2], value: db.props[k] }) : nf();
     }
+    if ((m = url.pathname.match(/^\/rest\/api\/3\/issue\/([^/]+)\/comment\/([^/]+)$/)) && method === 'DELETE') {
+      const issue = db.issues[m[1]];
+      const before = issue.fields.comment.comments.length;
+      issue.fields.comment.comments = issue.fields.comment.comments.filter((c) => c.id !== m[2]);
+      issue.fields.comment.total = issue.fields.comment.comments.length;
+      return before === issue.fields.comment.total ? nf() : ok(null, 204);
+    }
     if ((m = url.pathname.match(/^\/rest\/api\/3\/issue\/([^/]+)\/comment$/))) {
       const issue = db.issues[m[1]];
       if (method === 'POST') {
-        const c = { id: String(1000 + issue.fields.comment.comments.length), author: { accountId: asWho === 'app' ? APP_ID : USER.accountId, displayName: asWho }, body: JSON.parse(opts.body).body };
+        db.nextComment = (db.nextComment || 1000) + 1;
+        const c = { id: String(db.nextComment), author: { accountId: asWho === 'app' ? APP_ID : USER.accountId, displayName: asWho }, body: JSON.parse(opts.body).body };
         issue.fields.comment.comments.push(c);
         issue.fields.comment.total++;
         return ok(c, 201);
@@ -87,6 +95,13 @@ test('trigger quarantines a malicious issue, labels it and comments once', async
   await app.onIssueEvent({ issue: { key: 'SUP-1' }, eventType: 'avi:jira:commented:issue' });
   assert.equal(issue.fields.comment.comments.length, 1);
   assert.equal(db.props['SUP-1|airlock-verdict'].history.length, 1);
+});
+
+test('parallel events (create + automation update) still produce exactly one notice', async () => {
+  addIssue('SUP-9', ATTACKS.french);
+  await Promise.all([1, 2, 3].map(() => app.onIssueEvent({ issue: { key: 'SUP-9' } })));
+  assert.equal(db.issues['SUP-9'].fields.comment.comments.length, 1);
+  assert.ok(db.issues['SUP-9'].fields.labels.includes('airlock-quarantine'));
 });
 
 test('benign issue stays clean with no labels', async () => {

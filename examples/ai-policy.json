@@ -1,0 +1,18 @@
+{
+  "summary": "Review AI policy",
+  "description": {
+    "type": "doc",
+    "version": 1,
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "We need a policy for how teams use AI assistants in Jira. Please draft guidelines by Friday."
+          }
+        ]
+      }
+    ]
+  }
+}
