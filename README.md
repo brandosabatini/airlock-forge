@@ -136,6 +136,8 @@ The sanitiser removes invisible channels and hidden comments, redacts sentences 
 - Rule-based detection is explainable and runs offline, but a determined attacker can paraphrase around rules. Next: an optional Forge LLM second opinion for SUSPICIOUS content.
 - Jira and JSM today. Next: Confluence pages and attachments, per-project policies, and a Teamwork Graph view of where flagged content spread.
 
-## License
+## License, privacy, terms
 
-MIT
+MIT. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).
+
+App ID: `a0d36068-fb76-4479-a73e-3eded7770a3b`
