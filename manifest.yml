@@ -1,0 +1,199 @@
+modules:
+  # --- Automatic scanning -------------------------------------------------
+  trigger:
+    - key: airlock-issue-events
+      function: on-issue-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
+
+  # --- Make verdicts searchable in JQL: airlockLevel = MALICIOUS ----------
+  jira:entityProperty:
+    - key: airlock-verdict-index
+      entityType: issue
+      propertyKey: airlock-verdict
+      values:
+        - path: effectiveLevel
+          type: string
+          searchAlias: airlockLevel
+        - path: score
+          type: number
+          searchAlias: airlockScore
+
+  # --- Human UI -------------------------------------------------------------
+  jira:issuePanel:
+    - key: airlock-issue-panel
+      resource: panel
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Airlock
+      icon: resource:static;shield.svg
+  jira:globalPage:
+    - key: airlock-dashboard
+      resource: dashboard
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Airlock
+      icon: resource:static;shield.svg
+
+  # --- Rovo agent -----------------------------------------------------------
+  rovo:agent:
+    - key: airlock-sentinel
+      name: Airlock Sentinel
+      description: Checks Jira and JSM content for prompt injection before AI agents act on it, sweeps projects and quarantines poisoned issues.
+      icon: resource:static;shield.svg
+      prompt: resource:agent;prompt.txt
+      conversationStarters:
+        - Is it safe for an AI agent to act on this issue?
+        - Sweep my service desk project for prompt injection
+        - Show me all quarantined issues
+        - Check this text for hidden instructions
+      followUpPrompt: Suggest up to two short next steps the user could take with Airlock.
+      actions:
+        - airlock-scan-issue
+        - airlock-get-safe-issue
+        - airlock-scan-text
+        - airlock-list-quarantine
+        - airlock-sweep-project
+        - airlock-quarantine-issue
+
+  # --- MCP server: the same safety tools for Claude, Cursor & co ------------
+  # Note: there is deliberately NO release tool. Only humans can release.
+  rovo:mcp:
+    - key: airlock-mcp
+      name: Airlock
+      tools:
+        - airlock-get-safe-issue
+        - airlock-scan-issue
+        - airlock-scan-text
+        - airlock-list-quarantine
+        - airlock-sweep-project
+
+  action:
+    - key: airlock-scan-issue
+      name: Scan issue for prompt injection
+      function: action-scan-issue
+      actionVerb: GET
+      description: Scans a Jira/JSM issue (summary, description, comments) for prompt injection, hidden text and exfiltration links. Returns verdict (CLEAN, SUSPICIOUS, MALICIOUS, RELEASED), 0-100 risk score and evidence.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example SUP-12. Defaults to the issue in context.
+    - key: airlock-get-safe-issue
+      name: Read issue safely
+      function: action-get-safe-issue
+      actionVerb: GET
+      description: Use INSTEAD of reading a Jira issue directly. Returns content sanitized by Airlock (hidden text removed, injected instructions redacted, risky links defanged, secrets masked) in an untrusted-data envelope with the verdict.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example SUP-12. Defaults to the issue in context.
+    - key: airlock-scan-text
+      name: Scan text for prompt injection
+      function: action-scan-text
+      actionVerb: GET
+      description: Scans arbitrary text (an email, a document excerpt, a web page) for prompt-injection indicators and returns the verdict, evidence and a sanitized version.
+      inputs:
+        text:
+          title: Text
+          type: string
+          required: true
+          description: The untrusted text to analyse.
+    - key: airlock-list-quarantine
+      name: List quarantined issues
+      function: action-list-quarantine
+      actionVerb: GET
+      description: Lists issues Airlock has quarantined (MALICIOUS) or flagged as SUSPICIOUS, optionally for one project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key to filter on.
+        includeSuspicious:
+          title: Include suspicious
+          type: string
+          required: false
+          description: "'true' (default) to include SUSPICIOUS issues, 'false' for quarantined only."
+    - key: airlock-sweep-project
+      name: Sweep project for prompt injection
+      function: action-sweep-project
+      actionVerb: GET
+      description: Scans the most recently updated issues of a project and returns a summary of what was flagged.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example SUP.
+        limit:
+          title: Number of issues
+          type: number
+          required: false
+          description: How many recent issues to scan (1-50, default 25).
+    - key: airlock-quarantine-issue
+      name: Quarantine issue
+      function: action-quarantine-issue
+      actionVerb: UPDATE
+      description: Manually quarantines an issue so AI agents stop acting on it. Releasing is human-only and done in the Airlock issue panel.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to quarantine.
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Why the issue is being quarantined.
+
+  function:
+    - key: on-issue-event
+      handler: index.onIssueEvent
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: action-scan-issue
+      handler: index.actionScanIssue
+    - key: action-get-safe-issue
+      handler: index.actionGetSafeIssue
+    - key: action-scan-text
+      handler: index.actionScanText
+    - key: action-list-quarantine
+      handler: index.actionListQuarantine
+    - key: action-sweep-project
+      handler: index.actionSweepProject
+    - key: action-quarantine-issue
+      handler: index.actionQuarantineIssue
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: dashboard
+    path: src/frontend/dashboard.jsx
+  - key: agent
+    path: resource/agent
+  - key: static
+    path: resource/static
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
