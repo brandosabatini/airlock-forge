@@ -4,6 +4,8 @@
 
 ▶️ **Demo video (1:53, live on a real Jira Service Management site):** https://youtu.be/56nhf5_JmMI
 
+⬇️ **[Install Airlock on your Jira site](https://developer.atlassian.com/console/install/a0d36068-fb76-4479-a73e-3eded7770a3b?signature=AYABeFCBoRGEgJAaaJcpwTnlysYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBdJNxyQCfoa8BJcvE%2F6UotQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDA0icltrAEryHlJ5dgIBEIA7Aj0yIEfdR7%2FmvbDGaSjkq3LqrXjRdFd1Sur35h%2B5Vjx%2BfwnLkQUUimhUrHzVuQWUiWYrB1i0cx%2BGa8sAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFl7v5ER8UyggnfKSzyXKJPAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMPYkvWEt21beFFxi9AgEQgDu67H3jYXLexdRqw6X4%2FrmIycM%2B6tOIO4XGy2oWI0c4CCdBxRNHX7RCtYympWJ5orgM15BXmPLFhEKczAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaHP2rlRL%2B3waz%2FW5WuazCUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxcsnyBPDWcPcglTvMCARCAO3AmDvBOYSHAFTR4igKIL4BAlUMCBaibZ9bwUGoF94o3QvXJ5zVr5UkWbRIDq5%2FkbCrrkAntZGL0J7n2AgAAAAAMAAAQAAAAAAAAAAAAAAAAAGU3KCoVqDaKgNub1xc9b5v%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIVgfQhfiUhXjF94zmvumOLxvP6bOsi6LQU8sm3Pi4RRQY1amfAU1DYHaqXrZMfy7FmP4e6dcDl%2FB%2BhkiXqHM3OneU%3D&product=jira)** (Forge distribution link, Jira)
+
 > Hidden instructions in tickets can hijack Rovo, Claude and other AI agents. Airlock scans Jira and JSM content on arrival, quarantines poisoned issues and gives every agent a safety check via MCP.
 
 Built for **Atlassian Codegeist 2026**. It's a Forge app with a **Rovo agent** (`rovo:agent` and actions) and an **MCP server** (`rovo:mcp`).
@@ -58,7 +60,9 @@ test/                       engine tests + end-to-end handler tests against a fa
 
 ---
 
-## Install and run (about 15 minutes)
+## Install from source (developers, about 15 minutes)
+
+> Judges and reviewers: you don't need this. Use the **Install Airlock** link at the top, then follow **4. Try it** below.
 
 ### 1. Prerequisites
 
