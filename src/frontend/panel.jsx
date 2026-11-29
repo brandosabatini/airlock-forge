@@ -106,7 +106,7 @@ const App = () => {
         <Box>
           <Stack space="space.100">
             <Text>Releasing lets AI agents act on this issue again. Your name and reason are recorded in the audit trail. Agents can never release an issue.</Text>
-            <TextArea placeholder="Why is this safe? (e.g. internal pentest ticket, reviewed by SecOps)" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <TextArea placeholder="Why is this safe? (e.g. internal pentest ticket, reviewed by SecOps)" onChange={(e) => setReason(e.target.value)} />
             <Button appearance="danger" onClick={release} isDisabled={busy || reason.trim().length < 5}>Confirm release</Button>
           </Stack>
         </Box>

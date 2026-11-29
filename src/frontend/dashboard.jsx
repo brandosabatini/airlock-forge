@@ -26,7 +26,7 @@ const App = () => {
     setBusy(true);
     setError(null);
     try {
-      setSweep(await invoke('sweep', { projectKey: projectKey.trim().toUpperCase(), limit: 30 }));
+      setSweep(await invoke('sweep', { projectKey: projectKey.trim().toUpperCase(), limit: 20 }));
       await refresh();
     } catch (e) { setError(e.message || String(e)); } finally { setBusy(false); }
   };
@@ -73,11 +73,11 @@ const App = () => {
 
       <Stack space="space.100">
         <Heading as="h3">Sweep a project</Heading>
-        <Text>Scan the 30 most recently updated issues of a project (useful after installing Airlock).</Text>
+        <Text>Scan the 20 most recently updated issues of a project (useful after installing Airlock).</Text>
         <Inline space="space.100" alignBlock="end">
           <Stack>
             <Label labelFor="pk">Project key</Label>
-            <Textfield id="pk" placeholder="e.g. SUP" value={projectKey} onChange={(e) => setProjectKey(e.target.value)} />
+            <Textfield id="pk" placeholder="e.g. SUP" onChange={(e) => setProjectKey(e.target.value)} />
           </Stack>
           <Button appearance="primary" onClick={runSweep} isDisabled={busy || !projectKey.trim()}>Sweep</Button>
         </Inline>
@@ -92,7 +92,7 @@ const App = () => {
 
       <Stack space="space.100">
         <Heading as="h3">Test any text</Heading>
-        <TextArea placeholder="Paste an email, ticket text or document snippet" value={text} onChange={(e) => setText(e.target.value)} />
+        <TextArea placeholder="Paste an email, ticket text or document snippet" onChange={(e) => setText(e.target.value)} />
         <Button onClick={runText} isDisabled={busy || !text.trim()}>Scan text</Button>
         {textResult && (
           <SectionMessage appearance={textResult.level === 'CLEAN' ? 'success' : textResult.level === 'SUSPICIOUS' ? 'warning' : 'error'} title={`${textResult.level} · risk ${textResult.score}/100`}>
