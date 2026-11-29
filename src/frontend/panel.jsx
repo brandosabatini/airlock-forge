@@ -79,7 +79,7 @@ const App = () => {
             <Text>Risk score <Strong>{verdict.score}/100</Strong> · {verdict.findingCount} findings</Text>
           </Inline>
           {verdict.release && (
-            <Text>Released by {verdict.release.by} on {new Date(verdict.release.at).toLocaleString()}: “{verdict.release.reason}”</Text>
+            <Text>Released by a human reviewer on {new Date(verdict.release.at).toLocaleString()}: “{verdict.release.reason}” (see the release comment for who)</Text>
           )}
         </SectionMessage>
       )}
@@ -105,7 +105,7 @@ const App = () => {
       {showRelease && (
         <Box>
           <Stack space="space.100">
-            <Text>Releasing lets AI agents act on this issue again. Your name and reason are recorded in the audit trail. Agents can never release an issue.</Text>
+            <Text>Releasing lets AI agents act on this issue again. Your reason is recorded in the audit trail and Airlock adds a comment naming you. Agents can never release an issue.</Text>
             <TextArea placeholder="Why is this safe? (e.g. internal pentest ticket, reviewed by SecOps)" onChange={(e) => setReason(e.target.value)} />
             <Button appearance="danger" onClick={release} isDisabled={busy || reason.trim().length < 5}>Confirm release</Button>
           </Stack>

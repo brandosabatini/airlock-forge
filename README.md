@@ -79,7 +79,7 @@ forge site provision      # free Codegeist dev site with Jira, JSM, Confluence a
 git clone https://github.com/brandosabatini/airlock-forge.git
 cd airlock-forge
 npm install
-npm test                  # 21 tests should pass
+npm test                  # 23 tests should pass
 forge register            # replaces the placeholder app.id in manifest.yml with your own
 ```
 
@@ -142,8 +142,13 @@ The sanitiser removes invisible channels and hidden comments, redacts sentences 
 - Rule-based detection is explainable and runs offline, but a determined attacker can paraphrase around rules. Next: an optional Forge LLM second opinion for SUSPICIOUS content.
 - Jira and JSM today. Next: Confluence pages and attachments, per-project policies, and a Teamwork Graph view of where flagged content spread.
 
-## License, privacy, terms
+## Docs, support, privacy
 
-MIT. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).
+- [User guide](docs/USER-GUIDE.md) for Jira admins and agents
+- [SUPPORT.md](SUPPORT.md) and [SECURITY.md](SECURITY.md)
+- [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md). Airlock stores no names or account IDs in the data it writes.
+- [Marketplace listing kit](docs/marketplace/LISTING.md)
+
+License: MIT.
 
 App ID: `a0d36068-fb76-4479-a73e-3eded7770a3b`

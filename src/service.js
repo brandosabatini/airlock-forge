@@ -9,6 +9,20 @@ const MAX_FINDINGS_STORED = 15;
 const MAX_HISTORY = 20;
 const AUTO_COMMENT = (process.env.AIRLOCK_AUTO_COMMENT || 'true').toLowerCase() !== 'false';
 
+/**
+ * Privacy: Airlock never stores personal data (names, account IDs) in the data it
+ * writes. Who released an issue is recorded by Jira itself, as a mention in an
+ * app comment, so Jira's own account-closure handling covers it.
+ */
+const KNOWN_ACTORS = new Set(['human', 'agent', 'Rovo agent', null, undefined]);
+export function scrubRecord(record) {
+  const r = { ...record };
+  if (r.release) r.release = { by: 'human', at: r.release.at, reason: r.release.reason, hash: r.release.hash };
+  if (Array.isArray(r.history)) r.history = r.history.map((h) => (KNOWN_ACTORS.has(h.by) ? h : { ...h, by: 'human' }));
+  return r;
+}
+const saveVerdict = (issueKey, record, opts) => setVerdictProperty(issueKey, scrubRecord(record), opts);
+
 /** Turn a Jira issue (summary, description, comments) into scan segments. */
 export async function collectSegments(issueKey, { asApp = false } = {}) {
   const issue = await getIssue(issueKey, { asApp });
@@ -24,7 +38,7 @@ export async function collectSegments(issueKey, { asApp = false } = {}) {
     if (appId && c.author?.accountId === appId) continue; // never scan our own notices
     const t = adfToText(c.body);
     segments.push({
-      source: `Comment by ${c.author?.displayName || 'unknown'} (${c.id})`,
+      source: `Comment ${c.id}`,
       text: t.visible, hidden: t.hidden, links: t.links,
     });
   }
@@ -79,6 +93,20 @@ function noticeAdf(verdict, ref) {
         ] },
         { type: 'paragraph', content: [{ type: 'text', text: `Airlock ref ${ref}`, marks: [{ type: 'code' }] }] },
       ],
+    }],
+  };
+}
+
+function releaseAdf(accountId) {
+  return {
+    type: 'doc', version: 1,
+    content: [{
+      type: 'panel', attrs: { panelType: 'info' },
+      content: [{ type: 'paragraph', content: [
+        { type: 'text', text: '🔓 Released from Airlock quarantine by ' },
+        { type: 'mention', attrs: { id: accountId } },
+        { type: 'text', text: '. The reason is in the Airlock audit trail on this issue. If the content changes, Airlock scans it again.' },
+      ] }],
     }],
   };
 }
@@ -146,7 +174,7 @@ export async function scanAndEnforce(issueKey, { asApp = false, trigger = 'manua
   }
 
   if (!unchanged || add.length || remove.length || record.noticeHash !== previous?.noticeHash || previous?.effectiveLevel !== effectiveLevel) {
-    await setVerdictProperty(issueKey, record, { asApp: true });
+    await saveVerdict(issueKey, record, { asApp: true });
   }
   return { issueKey, summary: issue.fields.summary, status: issue.fields.status?.name, ...record, segments };
 }
@@ -167,10 +195,16 @@ export async function releaseIssue(issueKey, reason) {
   const me = await getMyself();
   const current = await scanAndEnforce(issueKey, { trigger: 'pre-release' });
   const previous = await getVerdictProperty(issueKey);
-  const release = { by: me.displayName, accountId: me.accountId, at: new Date().toISOString(), reason: reason.trim().slice(0, 500), hash: current.hash };
-  const history = [{ at: release.at, event: 'release', by: me.displayName, reason: release.reason, level: current.level, score: current.score }, ...(previous?.history || [])];
-  await setVerdictProperty(issueKey, { ...previous, release, manual: false, effectiveLevel: 'RELEASED', history: history.slice(0, MAX_HISTORY) });
+  const release = { by: 'human', at: new Date().toISOString(), reason: reason.trim().slice(0, 500), hash: current.hash };
+  const history = [{ at: release.at, event: 'release', by: 'human', reason: release.reason, level: current.level, score: current.score }, ...(previous?.history || [])];
+  await saveVerdict(issueKey, { ...previous, release, manual: false, effectiveLevel: 'RELEASED', history: history.slice(0, MAX_HISTORY) });
   await updateLabels(issueKey, { remove: [LABEL_QUARANTINE, LABEL_SUSPICIOUS] });
+  try {
+    // Posted as the app, so it is never scanned and the content hash stays the same.
+    await addComment(issueKey, releaseAdf(me.accountId), { asApp: true });
+  } catch (e) {
+    console.warn(`Airlock: could not add release comment to ${issueKey}: ${e.message}`);
+  }
   return { issueKey, released: true, ...release };
 }
 
@@ -179,7 +213,7 @@ export async function quarantineIssue(issueKey, reason, actorLabel = 'agent') {
   const previous = (await getVerdictProperty(issueKey)) || {};
   const at = new Date().toISOString();
   const history = [{ at, event: 'manual-quarantine', by: actorLabel, reason: (reason || '').slice(0, 500) }, ...(previous.history || [])];
-  await setVerdictProperty(issueKey, { ...previous, release: null, effectiveLevel: 'MALICIOUS', manual: true, history: history.slice(0, MAX_HISTORY) });
+  await saveVerdict(issueKey, { ...previous, release: null, effectiveLevel: 'MALICIOUS', manual: true, history: history.slice(0, MAX_HISTORY) });
   await updateLabels(issueKey, { add: [LABEL_QUARANTINE], remove: [LABEL_SUSPICIOUS] });
   return { issueKey, quarantined: true, at };
 }
