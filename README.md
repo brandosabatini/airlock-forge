@@ -2,6 +2,8 @@
 
 ![Airlock: prompt-injection firewall for Rovo and Jira](docs/images/cover.png)
 
+▶️ **Demo video (1:53, live on a real Jira Service Management site):** https://youtu.be/56nhf5_JmMI
+
 > Hidden instructions in tickets can hijack Rovo, Claude and other AI agents. Airlock scans Jira and JSM content on arrival, quarantines poisoned issues and gives every agent a safety check via MCP.
 
 Built for **Atlassian Codegeist 2026**. It's a Forge app with a **Rovo agent** (`rovo:agent` and actions) and an **MCP server** (`rovo:mcp`).
